@@ -2,6 +2,7 @@ import redis
 import json
 import csv
 import time
+import random
 from datetime import datetime
 from typing import Dict, List, Optional, Any
 
@@ -61,7 +62,7 @@ class RedisGameManager:
         return {"game_code": game_code, "message": "Game created successfully"}
     
     def _load_auction_players(self, game_code: str):
-        """Load players from CSV into Redis"""
+        """Load players from CSV into Redis with randomized order"""
         players = []
         try:
             with open("players.csv", "r") as f:
@@ -76,9 +77,18 @@ class RedisGameManager:
                         "current_bidder": None,
                         "sold_to": None,
                         "sold_price": None,
-                        "is_active": i == 0  # First player is initially active
+                        "is_active": False  # Will activate first player after shuffling
                     }
                     players.append(player_data)
+            
+            # Randomize the player order for each new auction
+            random.shuffle(players)
+            print(f"🎲 Player list randomized for game {game_code}")
+            
+            # Activate the first player in the randomized list
+            if players:
+                players[0]["is_active"] = True
+                print(f"First player activated: {players[0]['name']}")
             
             # Store all players as JSON list
             self.redis.setex(f"game:{game_code}:auction_players", self.default_ttl, json.dumps(players))
@@ -193,6 +203,12 @@ class RedisGameManager:
                 auction_players[0]["is_active"] = True
                 self.redis.setex(f"game:{game_code}:auction_players", self.default_ttl, json.dumps(auction_players))
                 print(f"Activated first player: {auction_players[0]['name']}")
+            
+            # Log the randomized player order for this auction
+            first_5_players = [p['name'] for p in auction_players[:5]]
+            print(f"🎲 Auction starting with randomized player order:")
+            print(f"   First 5 players: {', '.join(first_5_players)}")
+            print(f"   Total players in auction: {len(auction_players)}")
         
         return {"message": "Game started successfully"}
     
@@ -286,10 +302,34 @@ class RedisGameManager:
             "current_player": current_player['name']
         }
     
-    def place_bid(self, game_code: str, team_name: str, bid_amount: int) -> Dict:
-        """Place a bid on current player"""
+    def calculate_next_bid_amount(self, current_bid: int) -> int:
+        """Calculate the next bid amount based on increment rules"""
+        if current_bid < 100:  # Below 100 lakhs
+            increment = 5
+        elif current_bid < 200:  # 100-200 lakhs
+            increment = 10
+        elif current_bid < 500:  # 200-500 lakhs
+            increment = 20
+        else:  # 500+ lakhs
+            increment = 25
+        
+        return current_bid + increment
+    
+    def get_bid_increment(self, current_bid: int) -> int:
+        """Get the increment amount for the current bid level"""
+        if current_bid < 100:  # Below 100 lakhs
+            return 5
+        elif current_bid < 200:  # 100-200 lakhs
+            return 10
+        elif current_bid < 500:  # 200-500 lakhs
+            return 20
+        else:  # 500+ lakhs
+            return 25
+    
+    def place_bid(self, game_code: str, team_name: str, bid_amount: int = None) -> Dict:
+        """Place a bid on current player with automatic increment"""
         try:
-            print(f"Placing bid: game={game_code}, team={team_name}, amount={bid_amount}")
+            print(f"Placing bid: game={game_code}, team={team_name}")
             
             # Get current player
             current_player_data = self.get_current_player(game_code)
@@ -298,7 +338,11 @@ class RedisGameManager:
             if not current_player:
                 return {"error": "No active player"}
             
-            print(f"Current player: {current_player['name']}, current bid: {current_player['current_bid']}")
+            current_bid = current_player['current_bid']
+            # Calculate next bid amount automatically
+            next_bid_amount = self.calculate_next_bid_amount(current_bid)
+            
+            print(f"Current player: {current_player['name']}, current bid: {current_bid}, next bid: {next_bid_amount}")
             
             # Check team budget
             team_data = self.redis.hget(f"game:{game_code}:players", team_name)
@@ -306,13 +350,10 @@ class RedisGameManager:
                 return {"error": "Team not found"}
             
             team = json.loads(team_data)
-            if team["budget"] < bid_amount:
-                return {"error": f"Insufficient budget. Available: ₹{team['budget']} Lakhs"}
+            if team["budget"] < next_bid_amount:
+                return {"error": f"Insufficient budget. Required: ₹{next_bid_amount} Lakhs, Available: ₹{team['budget']} Lakhs"}
             
-            if bid_amount <= current_player["current_bid"]:
-                return {"error": f"Bid must be higher than current bid of ₹{current_player['current_bid']} Lakhs"}
-            
-            # Update auction players - THIS IS THE KEY FIX
+            # Update auction players
             auction_players_data = self.redis.get(f"game:{game_code}:auction_players")
             if not auction_players_data:
                 return {"error": "No auction data found"}
@@ -322,8 +363,8 @@ class RedisGameManager:
             
             for i, player in enumerate(auction_players):
                 if player["name"] == current_player["name"]:
-                    print(f"Found player {player['name']}, updating bid from {player['current_bid']} to {bid_amount}")
-                    auction_players[i]["current_bid"] = bid_amount
+                    print(f"Found player {player['name']}, updating bid from {player['current_bid']} to {next_bid_amount}")
+                    auction_players[i]["current_bid"] = next_bid_amount
                     auction_players[i]["current_bidder"] = team_name
                     player_updated = True
                     print(f"Updated player: {auction_players[i]}")
@@ -361,7 +402,7 @@ class RedisGameManager:
             # Add to bid history
             bid_data = {
                 "bidder_team": team_name,
-                "bid_amount": bid_amount,
+                "bid_amount": next_bid_amount,
                 "timestamp": datetime.now().isoformat()
             }
             
@@ -371,8 +412,12 @@ class RedisGameManager:
             # Remove team from backed off list if they were backed off
             self.redis.srem(f"game:{game_code}:backed_off:{current_player['name']}", team_name)
             
-            print(f"Bid placed successfully: {team_name} bid ₹{bid_amount} on {current_player['name']}")
-            return {"message": "Bid placed successfully"}
+            print(f"Bid placed successfully: {team_name} bid ₹{next_bid_amount} on {current_player['name']}")
+            return {
+                "message": "Bid placed successfully",
+                "bid_amount": next_bid_amount,
+                "next_increment": self.get_bid_increment(next_bid_amount)
+            }
             
         except Exception as e:
             print(f"Error in place_bid: {e}")
@@ -431,7 +476,7 @@ class RedisGameManager:
         
         if not current_player:
             return {"error": "No active player"}
-        
+
         print(f"🔄 Skipping player: {current_player['name']}")
         
         # Find next player

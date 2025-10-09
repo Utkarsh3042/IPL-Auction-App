@@ -56,6 +56,9 @@ def create_game():
     
     result = game_manager.create_game(game_code, creator_name)
     
+    print(f"🎮 New game created: {game_code} by {creator_name}")
+    print(f"🎲 Players have been randomized for this auction")
+    
     return jsonify({
         "message": "Game created successfully",
         "game_code": game_code,
@@ -126,8 +129,26 @@ def start_game(game_code):
 
 @app.route("/game/<game_code>/current_player", methods=["GET"])
 def get_current_player(game_code):
-    """Get the current player being auctioned"""
+    """Get the current player being auctioned with bid increment info"""
     result = game_manager.get_current_player(game_code)
+    
+    # Add bid increment information if there's an active player
+    if "player" in result and result["player"]:
+        current_bid = result["player"]["current_bid"]
+        next_increment = game_manager.get_bid_increment(current_bid)
+        next_bid_amount = game_manager.calculate_next_bid_amount(current_bid)
+        
+        result["bid_info"] = {
+            "current_increment": next_increment,
+            "next_bid_amount": next_bid_amount,
+            "increment_rules": {
+                "0-100L": "₹5L increment",
+                "100-200L": "₹10L increment", 
+                "200-500L": "₹20L increment",
+                "500L+": "₹25L increment"
+            }
+        }
+    
     return jsonify(result)
 
 @app.route("/game/<game_code>/teams", methods=["GET"])
@@ -156,19 +177,18 @@ def get_team_player_status(game_code, team_name):
 
 @app.route("/game/<game_code>/bid", methods=["POST"])
 def place_bid(game_code):
-    """Place a bid on the current player"""
+    """Place a bid on the current player with automatic increment"""
     data = request.json
     team_name = data.get("team_name")
-    bid_amount = data.get("bid_amount")
     
     print(f"=== BID ENDPOINT CALLED ===")
-    print(f"Game: {game_code}, Team: {team_name}, Amount: {bid_amount}")
+    print(f"Game: {game_code}, Team: {team_name}")
     
-    if not all([team_name, bid_amount]):
-        return jsonify({"error": "Missing required fields"}), 400
+    if not team_name:
+        return jsonify({"error": "Team name required"}), 400
     
-    # Place the bid
-    result = game_manager.place_bid(game_code, team_name, bid_amount)
+    # Place the bid (amount is calculated automatically)
+    result = game_manager.place_bid(game_code, team_name)
     
     if "error" in result:
         print(f"Bid failed: {result['error']}")
@@ -185,13 +205,17 @@ def place_bid(game_code):
         print(f"Updated current_bid in data: {current_player['current_bid']}")
         print(f"Updated current_bidder in data: {current_player['current_bidder']}")
         
+        # Calculate next increment for display
+        next_increment = game_manager.get_bid_increment(current_player['current_bid'])
+        
         # Emit real-time update with the LATEST data
         socketio.emit('new_bid', {
             'game_code': game_code,
             'player_name': current_player['name'],
             'bidder': team_name,
             'bid_amount': current_player['current_bid'],  # Use the updated amount from Redis
-            'current_bidder': current_player['current_bidder']
+            'current_bidder': current_player['current_bidder'],
+            'next_increment': next_increment
         }, room=game_code)
         
         print("new_bid event emitted successfully")
@@ -421,7 +445,40 @@ def debug_auction_players(game_code):
             "game_code": game_code,
             "total_players": len(auction_players),
             "current_player": next((p for p in auction_players if p["is_active"] and not p["sold_to"]), None),
+            "first_10_players": [{"name": p["name"], "role": p["role"], "base_price": p["base_price"]} 
+                               for p in auction_players[:10]],
+            "randomization_note": "Players are randomized for each new game",
             "all_players": auction_players
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)})
+
+@app.route("/debug/<game_code>/player_order", methods=["GET"])
+def debug_player_order(game_code):
+    """Debug endpoint to see just the player order"""
+    try:
+        auction_players_data = game_manager.redis.get(f"game:{game_code}:auction_players")
+        if not auction_players_data:
+            return jsonify({"error": "No auction players found"})
+        
+        auction_players = json.loads(auction_players_data)
+        player_order = []
+        for i, player in enumerate(auction_players):
+            status = "SOLD" if player["sold_to"] else ("ACTIVE" if player["is_active"] else "PENDING")
+            player_order.append({
+                "position": i + 1,
+                "name": player["name"],
+                "role": player["role"],
+                "base_price": player["base_price"],
+                "status": status,
+                "sold_to": player["sold_to"] if player["sold_to"] else None
+            })
+        
+        return jsonify({
+            "game_code": game_code,
+            "total_players": len(auction_players),
+            "randomization_note": "Player order is randomized for each new game",
+            "player_order": player_order
         })
     except Exception as e:
         return jsonify({"error": str(e)})

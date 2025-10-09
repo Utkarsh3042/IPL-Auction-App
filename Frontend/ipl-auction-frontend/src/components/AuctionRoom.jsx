@@ -13,11 +13,25 @@ const socket = io("http://127.0.0.1:5000", {
   forceNew: false
 });
 
+// Helper functions for bid increment calculation
+const getBidIncrement = (currentBid) => {
+  if (currentBid < 100) return 5;
+  if (currentBid < 200) return 10;
+  if (currentBid < 500) return 20;
+  return 25;
+};
+
+const calculateNextBidAmount = (currentBid) => {
+  return currentBid + getBidIncrement(currentBid);
+};
+
 function AuctionRoom({ gameData }) {
   const [gameStatus, setGameStatus] = useState("waiting");
   const [currentPlayer, setCurrentPlayer] = useState(null);
   const [teams, setTeams] = useState([]);
   const [bidAmount, setBidAmount] = useState("");
+  const [nextBidAmount, setNextBidAmount] = useState(0);
+  const [currentIncrement, setCurrentIncrement] = useState(5);
   const [messages, setMessages] = useState([]);
   const [bidHistory, setBidHistory] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -78,8 +92,15 @@ function AuctionRoom({ gameData }) {
       setBidHistory(response.data.bid_history);
       
       if (response.data.player) {
-        // Set initial bid amount to current bid + 10
-        setBidAmount((response.data.player.current_bid + 10).toString());
+        // Set bid information from automatic increment system
+        if (response.data.bid_info) {
+          setNextBidAmount(response.data.bid_info.next_bid_amount);
+          setCurrentIncrement(response.data.bid_info.current_increment);
+          setBidAmount(response.data.bid_info.next_bid_amount.toString());
+        } else {
+          // Fallback for old system
+          setBidAmount((response.data.player.current_bid + 10).toString());
+        }
         
         // Check if current player changed, reset back off status
         if (currentPlayerName !== response.data.player.name) {
@@ -158,8 +179,14 @@ function AuctionRoom({ gameData }) {
             return prevPlayer;
           });
           
-          // Update bid amount input to next increment
-          if (data.bid_amount) {
+          // Update bid increment information
+          if (data.next_increment) {
+            setCurrentIncrement(data.next_increment);
+            const nextBid = data.bid_amount + data.next_increment;
+            setNextBidAmount(nextBid);
+            setBidAmount(nextBid.toString());
+          } else {
+            // Fallback calculation
             setBidAmount((data.bid_amount + 10).toString());
           }
           
@@ -235,7 +262,11 @@ function AuctionRoom({ gameData }) {
             console.log('Setting next player from skip event:', data.next_player);
             setCurrentPlayer(data.next_player);
             setCurrentPlayerName(data.next_player.name);
-            setBidAmount((data.next_player.current_bid + 10).toString());
+            // Calculate next bid amount using increment system
+            const nextBid = calculateNextBidAmount(data.next_player.current_bid);
+            setNextBidAmount(nextBid);
+            setBidAmount(nextBid.toString());
+            setCurrentIncrement(getBidIncrement(data.next_player.current_bid));
           }
           
           if (data.game_finished) {
@@ -423,21 +454,14 @@ function AuctionRoom({ gameData }) {
   };
 
   const placeBid = async () => {
-    if (!bidAmount || !currentPlayer) return;
-    
-    const bid = parseInt(bidAmount);
-    if (bid <= currentPlayer.current_bid) {
-      alert(`Bid must be higher than current bid of ₹${currentPlayer.current_bid} Lakhs`);
-      return;
-    }
+    if (!currentPlayer) return;
 
     setLoading(true);
     try {
       await axios.post(`http://127.0.0.1:5000/game/${gameData.gameCode}/bid`, {
-        team_name: gameData.teamName,
-        bid_amount: bid
+        team_name: gameData.teamName
       });
-      setBidAmount((bid + 10).toString());
+      // Bid amount will be updated automatically via socket events
     } catch (err) {
       alert(err.response?.data?.error || 'Failed to place bid');
     }
@@ -542,20 +566,32 @@ function AuctionRoom({ gameData }) {
                   </div>
 
                   {/* Bidding Controls */}
+                  <div className="bg-gray-50 p-4 rounded-lg mb-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <div>
+                        <p className="text-sm text-gray-600">Next Bid Amount</p>
+                        <p className="text-2xl font-bold text-green-600">₹{nextBidAmount || bidAmount} Lakhs</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm text-gray-600">Increment</p>
+                        <p className="text-lg font-semibold text-blue-600">+₹{currentIncrement}L</p>
+                      </div>
+                    </div>
+                    <div className="text-xs text-gray-500 mb-3">
+                      <div className="grid grid-cols-2 gap-2">
+                        <span>₹0-100L: +₹5L</span>
+                        <span>₹100-200L: +₹10L</span>
+                        <span>₹200-500L: +₹20L</span>
+                        <span>₹500L+: +₹25L</span>
+                      </div>
+                    </div>
+                  </div>
+                  
                   <div className="flex gap-3 mb-4">
-                    <input
-                      type="number"
-                      value={bidAmount}
-                      onChange={(e) => setBidAmount(e.target.value)}
-                      placeholder="Enter bid amount"
-                      className="border border-gray-300 px-4 py-2 rounded-lg flex-1 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      min={currentPlayer.current_bid + 1}
-                      disabled={hasBackedOff}
-                    />
                     <button
                       onClick={placeBid}
-                      disabled={loading || !bidAmount || hasBackedOff || (currentPlayer.current_bidder === gameData.teamName)}
-                      className={`px-6 py-2 rounded-lg font-medium ${
+                      disabled={loading || hasBackedOff || (currentPlayer.current_bidder === gameData.teamName)}
+                      className={`flex-1 px-6 py-3 rounded-lg font-medium text-lg ${
                         currentPlayer.current_bidder === gameData.teamName
                           ? 'bg-green-500 text-white cursor-not-allowed'
                           : hasBackedOff
@@ -563,7 +599,9 @@ function AuctionRoom({ gameData }) {
                           : 'bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 text-white'
                       }`}
                     >
-                      {currentPlayer.current_bidder === gameData.teamName ? 'Highest Bid' : 'Bid'}
+                      {currentPlayer.current_bidder === gameData.teamName 
+                        ? 'Highest Bid' 
+                        : `Bid ₹${nextBidAmount || bidAmount}L`}
                     </button>
                     <button
                       onClick={backOff}
