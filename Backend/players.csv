@@ -1,34 +1,392 @@
 name,role,base_price
-Aarya Desai,All-Rounder,20
-Abhinav Manohar,Batsman,20
-Abhishek Sharma,All-Rounder,50
-Adam Gilchrist,Batsman,20
-Adam Milne,Bowler,150
-Adam Voges,Batsman,20
+Mujeeb Ur Rahman,Bowler,200
+Hayden Kerr,All Rounder,20
+Sakib Hussain,Bowler,20
+Prithvi Shaw,Batsmen,100
+Josh Philippe,Wicketkeeper,50
+Johnson Charles,Wicketkeeper,50
+Daryl Mitchell,All Rounder,100
+Harry Brook,Batsmen,150
+Dewald Brevis,Batsmen,20
+Baltej Singh,Bowler,20
+Atit Sheth,All Rounder,20
+Deepak Chahar,Bowler,200
+Vaibhav Arora,Bowler,20
+Ashutosh Sharma,Batsmen,20
+Corbin Bosch,All Rounder,50
+Alex Hales,Batsmen,150
+Prerak Mankad,All Rounder,20
+Manish Pandey,Batsmen,100
+Armaan Jaffer,Batsmen,20
+Kusal Mendis,Wicketkeeper,50
+Cameron Green,All Rounder,200
+Prasidh Krishna,Bowler,100
+Mohd. Arshad Khan,All Rounder,20
+Shai Hope,Wicketkeeper,75
+Jayant Yadav,All Rounder,100
+Shivank Vashisth,All Rounder,20
+Rohit Sharma,Batsmen,200
+Marcus Stoinis,All Rounder,200
+Joe Root,Batsmen,100
+Suyash Sharma,Bowler,20
+Upendra Yadav,Wicketkeeper,20
+Donovan Ferreira,Wicketkeeper,50
+Tabraiz Shamsi,Bowler,100
+Pradeep Sangwan,Bowler,20
+George Linde,All Rounder,50
+Luvnith Sisodia,Wicketkeeper,20
+Suryakumar Yadav,Batsmen,200
+Dhruv Shorey,Batsmen,20
+Anrich Nortje,Bowler,200
+Shivam Singh,All Rounder,20
+Kartik Tyagi,Bowler,20
+Tymal Mills,Bowler,100
+Kuldip Sen,Bowler,20
+Tilak Varma,Batsmen,20
+Josh Hazlewood,Bowler,200
+Sonu Yadav,All Rounder,20
+Chamika Karunaratne,All Rounder,50
+Jasprit Bumrah,Bowler,200
+Pravin Dubey,Bowler,50
+Gerald Coetzee,Bowler,200
+Sumit Kumar,All Rounder,20
+Ansh Patel,All Rounder,20
+Lukman Meriwala,Bowler,20
+Abdul Samad,Batsmen,20
+Tom Curran,All Rounder,75
+Shahrukh Khan,All Rounder,20
+Shahbaz Ahmed,All Rounder,50
+Shivam Dube,All Rounder,50
+Colin Munro,Batsmen,100
+Fabian Allen,All Rounder,75
+Chetan Sakariya,Bowler,50
+Liam Livingstone,All Rounder,150
+Nehal Wadhera,Batsmen,20
+Kane Richardson,Bowler,150
+Umesh Yadav,Bowler,200
+Aniket Choudhary,Bowler,20
+Kuldeep Yadav,Bowler,100
+Travis Head,Batsmen,150
+C. Hari Nishaanth,Batsmen,20
+Suryansh Shedge,All Rounder,20
+Vijay Shankar,All Rounder,50
+Krunal Pandya,All Rounder,200
+Kagiso Rabada,Bowler,200
+Steve Smith,Batsmen,200
+Dhruv Jurel,Wicketkeeper,20
+Riyan Parag,All Rounder,20
+Rohan Kadam,Batsmen,20
+Sheldon Cottrell,Bowler,75
+T. Natarajan,Bowler,100
+Mark Wood,Bowler,100
+Glenn Phillips,Wicketkeeper,150
+Thisara Perera,All Rounder,50
+Adam Milne,Bowler,100
+Ajay Mandal,All Rounder,20
+Sisanda Magala,Bowler,50
+Ajinkya Rahane,Batsmen,50
+Ayush Badoni,All Rounder,20
+Rashid Khan,All Rounder,200
+Fazalhaq Farooqi,Bowler,50
+Spencer Johnson,Bowler,200
+Azmatullah Omarzai,All Rounder,50
+Oshane Thomas,Bowler,50
+Raghav Goyal,Bowler,20
+David Payne,Bowler,20
+Reeza Hendricks,Batsmen,50
+Atharva Taide,Batsmen,20
+Evin Lewis,Batsmen,100
+Jason Holder,All Rounder,200
+Kunal Singh Rathore,Wicketkeeper,20
+Shreyas Gopal,Bowler,20
+Wriddhiman Saha,Wicketkeeper,100
+Tanay Thyagarajan,Bowler,20
+Dushmantha Chameera,Bowler,100
+Harshit Rana,Bowler,20
+Jitesh Sharma,Wicketkeeper,20
+Umran Malik,Bowler,20
+Hayden Walsh Jr.,Bowler,50
+Chris Jordan,Bowler,75
+KL Rahul,Wicketkeeper,200
+Vishnu Vinod,Wicketkeeper,20
+Anuj Rawat,Wicketkeeper,20
+Baba Indrajith,Wicketkeeper,20
+Himanshu Sharma,Bowler,20
+Abhishek Porel,Wicketkeeper,20
+Yashasvi Jaiswal,Batsmen,200
+Abdul Basith,All Rounder,20
+Prashant Solanki,Bowler,20
+Isuru Udana,All Rounder,50
+Rahmanullah Gurbaz,Wicketkeeper,50
+Rajvardhan Hangargekar,All Rounder,20
+Finn Allen,Wicketkeeper,75
+Kyle Mayers,All Rounder,50
+Bhanuka Rajapaksa,Batsmen,50
+Tanush Kotian,All Rounder,20
+Brandon King,Batsmen,50
+Chirag Jani,All Rounder,20
+Manoj Bhandage,All Rounder,20
+Nandre Burger,Bowler,50
+Colin Ingram,Batsmen,50
+Mandeep Singh,Batsmen,50
+Vivrant Sharma,All Rounder,20
+Ashok Sharma,Bowler,20
 Adil Rashid,Bowler,200
-Akeal Hosein,Bowler,100
-Aman Khan,All-Rounder,20
-Ambati Rayudu,Batsman,100
-Amit Mishra,Bowler,50
-Andre Fletcher,Wicket-Keeper/Batter,50
-Andrew Symonds,All-Rounder,20
-Angkrish Raghuvanshi,Batter,50
-Anil Kumble,Bowler,20
-Ankit Sharma,All-Rounder,20
-Anrich Nortje,Bowler,150
-Arshdeep Singh,Bowler,150
-Ashish Nehra,Bowler,20
-Avesh Khan,Bowler,100
-Axar Patel,All-Rounder,200
-Baba Aparajith,All-Rounder,20
-Ben Cutting,All-Rounder,50
-Bhuvneshwar Kumar,Bowler,200
+Sandeep Sharma,Bowler,50
+Sam Curran,All Rounder,200
+Sanju Samson,Wicketkeeper,200
+Shivil Kaushik,Bowler,20
+Harpreet Singh Bhatia,Batsmen,20
+Colin de Grandhomme,All Rounder,100
+D'Arcy Short,Batsmen,20
+Mukesh Choudhary,Bowler,20
+Maheesh Theekshana,Bowler,50
+Baba Aparajith,All Rounder,20
+Simarjeet Singh,Bowler,20
+Will Jacks,All Rounder,150
+Venkatesh Iyer,All Rounder,20
+Usman Khawaja,Batsmen,150
+Carlos Brathwaite,All Rounder,75
+Benny Howell,All Rounder,50
+Jordan Thompson,All Rounder,20
+Shaik Rasheed,Batsmen,20
+Sunil Narine,All Rounder,200
+Basil Thampi,Bowler,50
+Avinash Singh,Bowler,20
+Jhye Richardson,Bowler,150
+Vidwath Kaverappa,Bowler,20
+Mohammed Shami,Bowler,200
+Dilshan Madushanka,Bowler,50
+Riley Meredith,Bowler,100
+Murugan Ashwin,Bowler,20
+Taskin Ahmed,Bowler,50
+Tom Banton,Wicketkeeper,100
+Anukul Roy,All Rounder,20
+Mitchell Starc,Bowler,200
+Obed McCoy,Bowler,75
+Nitish Rana,Batsmen,200
+Tristan Stubbs,Wicketkeeper,20
+Ravindra Jadeja,All Rounder,200
+Nathan Ellis,Bowler,75
+Odean Smith,All Rounder,100
+Nicholas Pooran,Wicketkeeper,200
+Janneman Malan,Batsmen,50
+Swapnil Singh,All Rounder,20
+Deepak Hooda,All Rounder,50
+Devon Conway,Wicketkeeper,100
+Sean Abbott,All Rounder,75
+Dwayne Bravo,All Rounder,200
+Krishnappa Gowtham,All Rounder,20
+Nuwan Thushara,Bowler,50
+Jonny Bairstow,Wicketkeeper,150
+M. Siddharth,Bowler,20
+Saqib Mahmood,Bowler,20
+Marnus Labuschagne,Batsmen,100
+Akash Vasisht,All Rounder,20
+Sandeep Warrier,Bowler,50
 Billy Stanlake,Bowler,50
-Brendan Taylor,Wicket-Keeper,20
-Brendon McCullum,Wicket-Keeper,20
-Cameron Green,All-Rounder,200
-Cameron White,All-Rounder,20
-Chamika Karunaratne,All-Rounder,50
-Chaminda Vaas,Bowler,20
-Chris Cairns,All-Rounder,20
-Chris Gayle,Batsman,200
+Mohit Rathee,All Rounder,20
+Rilee Rossouw,Batsmen,100
+Andrew Tye,Bowler,100
+Ishant Sharma,Bowler,50
+Manav Suthar,Bowler,20
+Lungi Ngidi,Bowler,50
+Keshav Maharaj,Bowler,50
+B. R. Sharath,Wicketkeeper,20
+Akash Madhwal,Bowler,20
+Tushar Deshpande,Bowler,20
+Sam Billings,Wicketkeeper,200
+Gus Atkinson,Bowler,100
+Rasikh Salam Dar,Bowler,20
+Rachin Ravindra,All Rounder,50
+Harshal Patel,Bowler,200
+David Miller,Batsmen,200
+Ishan Porel,Bowler,20
+Faf du Plessis,Batsmen,200
+Mitchell Marsh,All Rounder,200
+Vicky Ostwal,Bowler,20
+Arpit Guleria,Bowler,20
+Sai Sudharsan,Batsmen,20
+Moises Henriques,All Rounder,100
+Matt Parkinson,Bowler,20
+Imran Tahir,Bowler,100
+Harpreet Brar,All Rounder,20
+KC Cariappa,Bowler,20
+Devdutt Padikkal,Batsmen,200
+Shubham Agarwal,Bowler,20
+Chris Lynn,Batsmen,50
+Blessing Muzarabani,Bowler,50
+KM Asif,Bowler,20
+Rovman Powell,Batsmen,100
+Rahul Chahar,Bowler,75
+Dasun Shanaka,All Rounder,50
+Rahul Tripathi,Batsmen,200
+Nishant Sindhu,All Rounder,20
+Ravichandran Ashwin,All Rounder,200
+Moeen Ali,All Rounder,200
+Asif Ali,Batsmen,20
+Kumar Kushagra,Wicketkeeper,20
+Rassie van der Dussen,Batsmen,100
+Quinton de Kock,Wicketkeeper,200
+Ben Stokes,All Rounder,200
+Rinku Singh,Batsmen,20
+Ashton Agar,All Rounder,200
+Lalit Yadav,All Rounder,20
+Glenn Maxwell,All Rounder,200
+Andre Russell,All Rounder,200
+Michael Bracewell,All Rounder,100
+Rishi Dhawan,All Rounder,50
+Scott Kuggeleijn,All Rounder,50
+Mayank Dagar,Bowler,20
+Trent Boult,Bowler,200
+Arshin Kulkarni,All Rounder,20
+Izharulhaq Naveed,Bowler,50
+Rahul Tewatia,All Rounder,200
+Sikandar Raza,All Rounder,50
+Varun Chakaravarthy,Bowler,200
+David Willey,All Rounder,200
+David Warner,Batsmen,200
+Akash Singh,Bowler,20
+Daniel Sams,All Rounder,75
+Shimron Hetmyer,Batsmen,150
+Pratham Singh,Batsmen,20
+Rajat Patidar,Batsmen,20
+Siddhesh Lad,Batsmen,20
+Dawid Malan,Batsmen,150
+Mayank Markande,Bowler,50
+Shubman Gill,Batsmen,200
+Priyam Garg,Batsmen,20
+Yuvraj Chudasama,Bowler,20
+Wanindu Hasaranga,All Rounder,150
+Jason Behrendorff,Bowler,75
+Josh Little,Bowler,50
+Navdeep Saini,Bowler,75
+Ashton Turner,Batsmen,50
+Mukesh Kumar,Bowler,20
+Bhuvneshwar Kumar,Bowler,200
+Nitish Reddy,All Rounder,20
+Akeal Hosein,Bowler,100
+Aaron Finch,Batsmen,150
+Virat Singh,Batsmen,20
+Yudhvir Singh Charak,Bowler,20
+Washington Sundar,All Rounder,150
+Angkrish Raghuvanshi,Batsmen,20
+Tejas Baroka,Bowler,20
+Ankit Rajpoot,Bowler,20
+Richard Gleeson,Bowler,20
+Noor Ahmad,Bowler,50
+Sanvir Singh,All Rounder,20
+Sushant Mishra,Bowler,20
+Jaydev Unadkat,Bowler,50
+Pavan Deshpande,All Rounder,20
+Romario Shepherd,All Rounder,50
+Arshdeep Singh,Bowler,20
+Ishan Kishan,Wicketkeeper,200
+George Garton,All Rounder,20
+Anmolpreet Singh,Batsmen,20
+Shivam Mavi,Bowler,50
+Bhagath Varma,All Rounder,20
+Karn Sharma,Bowler,50
+Litton Das,Wicketkeeper,50
+Khaleel Ahmed,Bowler,200
+Sameer Rizvi,Batsmen,20
+Mitchell Santner,All Rounder,100
+Reece Topley,Bowler,75
+Rajan Kumar,Bowler,20
+Ben Dwarshuis,Bowler,20
+Siddharth Kaul,Bowler,75
+Akash Deep,Bowler,20
+Kamlesh Nagarkoti,Bowler,20
+Barinder Sran,Bowler,50
+Dominic Drakes,All Rounder,75
+Tim Southee,Bowler,150
+Corey Anderson,All Rounder,50
+Jamie Overton,All Rounder,200
+Peter Handscomb,Wicketkeeper,20
+Abhinav Manohar,Batsmen,20
+Jagadeesha Suchith,All Rounder,20
+Mahipal Lomror,All Rounder,20
+Duan Jansen,Bowler,20
+Lockie Ferguson,Bowler,200
+Kumar Kartikeya,Bowler,20
+Naveen-ul-Haq,Bowler,50
+David Wiese,All Rounder,100
+Matthew Wade,Wicketkeeper,200
+Shardul Thakur,All Rounder,200
+Prince Choudhary,Bowler,20
+Shreyas Iyer,Batsmen,200
+Shams Mulani,All Rounder,20
+Ben Cutting,All Rounder,75
+Aman Hakim Khan,All Rounder,20
+Pat Cummins,All Rounder,200
+Ramandeep Singh,All Rounder,20
+Abhishek Sharma,All Rounder,20
+Darshan Nalkande,Bowler,20
+Utkarsh Singh,All Rounder,20
+Ravi Bishnoi,Bowler,200
+Suyash Prabhudessai,Batsmen,20
+Virat Kohli,Batsmen,200
+Chris Woakes,All Rounder,200
+Yuzvendra Chahal,Bowler,200
+Jofra Archer,Bowler,200
+James Neesham,All Rounder,150
+Yash Thakur,Bowler,20
+Hardik Pandya,All Rounder,200
+Axar Patel,All Rounder,200
+Ruturaj Gaikwad,Batsmen,200
+Roston Chase,All Rounder,100
+Shakib Al Hasan,All Rounder,150
+Saurabh Kumar,All Rounder,20
+Tom Kohler-Cadmore,Batsmen,50
+Jos Buttler,Wicketkeeper,200
+Karun Nair,Batsmen,50
+Martin Guptill,Batsmen,75
+Adam Zampa,Bowler,150
+N. Jagadeesan,Wicketkeeper,20
+Charith Asalanka,Batsmen,50
+Arjun Tendulkar,All Rounder,20
+Shubham Sharma,All Rounder,20
+Aneeshwar Gautam,All Rounder,20
+Kulwant Khejroliya,Bowler,20
+Jhathavedh Subramanyan,Bowler,20
+George Scrimshaw,Bowler,20
+Keemo Paul,All Rounder,75
+Mayank Yadav,Bowler,20
+Vyshak Vijay Kumar,Bowler,20
+Manan Vohra,Batsmen,20
+Alzarri Joseph,Bowler,200
+Tim David,Batsmen,200
+Phil Salt,Wicketkeeper,150
+Mohammed Siraj,Bowler,200
+Kyle Jamieson,All Rounder,100
+Hrithik Shokeen,All Rounder,20
+Ripal Patel,All Rounder,20
+Wayne Parnell,All Rounder,75
+Gurkeerat Singh Mann,All Rounder,50
+Luke Wood,Bowler,50
+Karan Sharma,All Rounder,20
+Matt Henry,Bowler,75
+Ricky Bhui,Wicketkeeper,20
+Matheesha Pathirana,Bowler,20
+Sarfaraz Khan,Batsmen,20
+Paul van Meekeren,Bowler,20
+Marco Jansen,All Rounder,50
+Mohsin Khan,Bowler,20
+Heinrich Klaasen,Wicketkeeper,50
+Rishabh Pant,Wicketkeeper,200
+Laurie Evans,Batsmen,20
+R Sai Kishore,Bowler,20
+Aiden Markram,All Rounder,100
+Avesh Khan,Bowler,200
+Ben McDermott,Wicketkeeper,50
+Qais Ahmad,Bowler,50
+Jake Ball,Bowler,20
+Prabhsimran Singh,Wicketkeeper,20
+Yash Dayal,Bowler,20
+Sherfane Rutherford,Batsmen,100
+Roelof van der Merwe,All Rounder,20
+Dan Christian,All Rounder,75
+Mayank Agarwal,Batsmen,100
+Mustafizur Rahman,Bowler,200
+Matthew Short,All Rounder,20
+Jason Roy,Batsmen,150

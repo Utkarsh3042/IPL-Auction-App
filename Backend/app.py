@@ -336,10 +336,11 @@ def handle_join_game_room(data):
         
         # Also emit a simple message to test if room broadcasting works
         print(f"Broadcasting join message to room {game_code}")
-        socketio.emit('message', {
-            'msg': f"{team_name} joined the auction room"
-        }, room=game_code)
-        print(f"Emitted join message for {team_name}")
+        # Only broadcast join message if it's meaningful (don't spam the feed)
+        # socketio.emit('message', {
+        #     'msg': f"{team_name} joined the auction room"
+        # }, room=game_code)
+        print(f"Team {team_name} joined room {game_code} (join message suppressed to reduce feed noise)")
         
     except Exception as e:
         print(f"Error in join_game_room: {e}")
@@ -356,9 +357,11 @@ def handle_leave_game_room(data):
             return
             
         leave_room(game_code)
-        socketio.emit('message', {
-            'msg': f"{team_name} left the auction room"
-        }, room=game_code)
+        # Suppress leave messages to reduce noise in live feed
+        # socketio.emit('message', {
+        #     'msg': f"{team_name} left the auction room"
+        # }, room=game_code)
+        print(f"Team {team_name} left room {game_code} (leave message suppressed)")
     except Exception as e:
         print(f"Error in leave_game_room: {e}")
 

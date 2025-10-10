@@ -464,29 +464,45 @@ class RedisGameManager:
     def _skip_player(self, game_code: str, auto_skip: bool = False) -> Dict:
         """Skip current player and move to next"""
         auction_players_data = self.redis.get(f"game:{game_code}:auction_players")
+        if not auction_players_data:
+            return {"error": "No auction data found"}
+            
         auction_players = json.loads(auction_players_data)
         
         # Find current player and deactivate
         current_player = None
+        current_index = -1
         for i, player in enumerate(auction_players):
             if player["is_active"] and not player["sold_to"]:
                 player["is_active"] = False
                 current_player = player
+                current_index = i
                 break
         
         if not current_player:
             return {"error": "No active player"}
 
-        print(f"🔄 Skipping player: {current_player['name']}")
+        print(f"🔄 Skipping player: {current_player['name']} at index {current_index}")
         
-        # Find next player
+        # Find next player - look for the NEXT unsold player in the list
         next_player = None
-        for player in auction_players:
-            if not player["sold_to"] and not player["is_active"]:
+        for i in range(current_index + 1, len(auction_players)):
+            player = auction_players[i]
+            if not player["sold_to"]:  # Only check if not sold, don't check is_active
                 player["is_active"] = True
                 next_player = player
-                print(f"✅ Activated next player: {player['name']}")
+                print(f"✅ Activated next player: {player['name']} at index {i}")
                 break
+        
+        # If we didn't find a player after current index, check from beginning
+        if not next_player:
+            for i in range(0, current_index):
+                player = auction_players[i]
+                if not player["sold_to"]:  # Only check if not sold
+                    player["is_active"] = True
+                    next_player = player
+                    print(f"✅ Activated next player: {player['name']} at index {i} (wrapped around)")
+                    break
         
         if not next_player:
             print("🏁 No more players - game finished")
@@ -494,14 +510,15 @@ class RedisGameManager:
         # Update game status if no more players
         if not next_player:
             game_data = self.redis.get(f"game:{game_code}")
-            game = json.loads(game_data)
-            game["status"] = "finished"
-            self.redis.setex(f"game:{game_code}", self.default_ttl, json.dumps(game))
+            if game_data:
+                game = json.loads(game_data)
+                game["status"] = "finished"
+                self.redis.setex(f"game:{game_code}", self.default_ttl, json.dumps(game))
         
         # Save updated players
         self.redis.setex(f"game:{game_code}:auction_players", self.default_ttl, json.dumps(auction_players))
         
-        # Clear backed off set for this player
+        # Clear backed off set for the skipped player
         self.redis.delete(f"game:{game_code}:backed_off:{current_player['name']}")
         
         result = {
@@ -518,6 +535,9 @@ class RedisGameManager:
                 "base_price": next_player["base_price"],
                 "current_bid": next_player["current_bid"]
             }
+            print(f"📤 Returning next player info: {next_player['name']}")
+        
+        return result
         
         return result
     

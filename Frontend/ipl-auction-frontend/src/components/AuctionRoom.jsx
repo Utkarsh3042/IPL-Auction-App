@@ -38,6 +38,7 @@ function AuctionRoom({ gameData }) {
   const [hasBackedOff, setHasBackedOff] = useState(false);
   const [currentPlayerName, setCurrentPlayerName] = useState(null);
   const [connectionStatus, setConnectionStatus] = useState('connecting');
+  const [hasJoinedRoom, setHasJoinedRoom] = useState(false);
   const teamSquadRef = useRef(null);
   const fetchTimeoutRef = useRef(null);
 
@@ -140,11 +141,14 @@ function AuctionRoom({ gameData }) {
     
     // Function to join the room
     const joinRoom = () => {
-      console.log('Emitting join_game_room event');
-      socket.emit('join_game_room', {
-        game_code: gameData.gameCode,
-        team_name: gameData.teamName
-      });
+      if (!hasJoinedRoom && gameData.gameCode && gameData.teamName) {
+        console.log('Emitting join_game_room event');
+        socket.emit('join_game_room', {
+          game_code: gameData.gameCode,
+          team_name: gameData.teamName
+        });
+        setHasJoinedRoom(true);
+      }
     };
 
     // Join the game room - check if already connected or wait for connection
@@ -309,6 +313,16 @@ function AuctionRoom({ gameData }) {
     const handleMessage = (data) => {
       try {
         console.log('Received message event:', data);
+        
+        // Filter out noisy join/leave messages
+        if (data.msg && (
+          data.msg.includes('joined the auction room') || 
+          data.msg.includes('left the auction room')
+        )) {
+          console.log('Filtered out join/leave message:', data.msg);
+          return; // Don't add to live feed
+        }
+        
         addMessage({
           type: 'info',
           message: data.msg,
@@ -323,7 +337,8 @@ function AuctionRoom({ gameData }) {
       try {
         console.log('Received player_joined event:', data);
         // Don't show notification for the current player
-        if (data.team_name !== gameData.teamName) {
+        // Only show join message for other players, and only during waiting status
+        if (data.team_name !== gameData.teamName && gameStatus === 'waiting') {
           addMessage({
             type: 'info',
             message: `${data.player_name} joined as ${data.team_name}`,
@@ -369,18 +384,20 @@ function AuctionRoom({ gameData }) {
       console.log('Socket connected');
       setConnectionStatus('connected');
       
-      // Re-join room on reconnection
-      if (gameData.gameCode && gameData.teamName) {
+      // Only re-join room if we were previously connected and lost connection
+      if (!hasJoinedRoom && gameData.gameCode && gameData.teamName) {
         socket.emit('join_game_room', {
           game_code: gameData.gameCode,
           team_name: gameData.teamName
         });
+        setHasJoinedRoom(true);
       }
     });
 
     socket.on('disconnect', (reason) => {
       console.log('Socket disconnected:', reason);
       setConnectionStatus('disconnected');
+      setHasJoinedRoom(false); // Reset join flag on disconnect
       
       // Auto-reconnect for certain disconnect reasons
       if (reason === 'io server disconnect') {
@@ -414,11 +431,14 @@ function AuctionRoom({ gameData }) {
         clearTimeout(fetchTimeoutRef.current);
       }
       
-      // Leave room gracefully
-      socket.emit('leave_game_room', {
-        game_code: gameData.gameCode,
-        team_name: gameData.teamName
-      });
+      // Leave room gracefully only if we joined
+      if (hasJoinedRoom) {
+        socket.emit('leave_game_room', {
+          game_code: gameData.gameCode,
+          team_name: gameData.teamName
+        });
+        setHasJoinedRoom(false);
+      }
       
       // Clean up specific event listeners with their handlers
       socket.off('new_bid', handleNewBid);
@@ -434,7 +454,7 @@ function AuctionRoom({ gameData }) {
       socket.off('reconnect');
       socket.off('reconnecting');
     };
-  }, [gameData.gameCode, gameData.teamName, fetchGameStatus, fetchCurrentPlayer, fetchTeams, debouncedFetch]);
+  }, [gameData.gameCode, gameData.teamName, hasJoinedRoom, gameStatus, fetchGameStatus, fetchCurrentPlayer, fetchTeams, debouncedFetch]);
 
   const startGame = async () => {
     setLoading(true);
