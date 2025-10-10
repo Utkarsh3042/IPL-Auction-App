@@ -1,29 +1,36 @@
+import eventlet
+eventlet.monkey_patch()
+
+import os
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from flask_socketio import SocketIO, emit, join_room, leave_room
-import random
-import string
-import json
 from datetime import datetime
 from redis_manager import RedisGameManager
-import os
 
 app = Flask(__name__)
-cors_origins = os.environ.get('CORS_ORIGINS', '*').split(',')
-CORS(app, origins=cors_origins)
 
+# CORS Configuration
+cors_origins = os.environ.get('CORS_ORIGINS', '*').split(',')
+CORS(app, 
+     origins=cors_origins,
+     methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+     allow_headers=['Content-Type', 'Authorization'],
+     supports_credentials=True)
+
+# SocketIO Configuration  
 socketio = SocketIO(
     app, 
-    cors_allowed_origins="*", 
-    logger=True, 
-    engineio_logger=True,
+    cors_allowed_origins=cors_origins,
+    logger=False,
+    engineio_logger=False,
     ping_timeout=60,
     ping_interval=25,
-    async_mode='threading'
+    async_mode='eventlet'
 )
 
 # Initialize Redis Game Manager
-redis_url = os.environ.get('REDIS_URL','redis://localhost:6397')
+redis_url = os.environ.get('REDIS_URL', 'redis://localhost:6379')
 game_manager = RedisGameManager(redis_url=redis_url)
 
 # IPL Teams
@@ -496,28 +503,18 @@ def debug_player_order(game_code):
 def health_check():
     """Health check endpoint"""
     try:
-        # Test Redis connection
-        redis_status = game_manager.redis.ping()
-        
-        # Test Redis operations
-        test_key = "health_check_test"
-        game_manager.redis.setex(test_key, 5, "test")
-        test_result = game_manager.redis.get(test_key)
-        game_manager.redis.delete(test_key)
-        
+        game_manager.redis.ping()
         return jsonify({
             "status": "healthy",
-            "redis": "connected" if redis_status else "disconnected",
-            "redis_operations": "working" if test_result == "test" else "failed",
+            "redis": "connected",
             "timestamp": datetime.now().isoformat()
-        })
+        }), 200
     except Exception as e:
         return jsonify({
             "status": "unhealthy", 
-            "redis": "disconnected", 
             "error": str(e),
             "timestamp": datetime.now().isoformat()
-        }), 500
+        }), 503
 
 @app.route("/debug/<game_code>/full_state", methods=["GET"])
 def debug_full_state(game_code):
