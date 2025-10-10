@@ -646,7 +646,7 @@ function AuctionRoom({ gameData }) {
                         : `Bid ₹${nextBidAmount || bidAmount}L`}
                     </button>
                     <button
-                      onClick={backOff}
+                      onClick={backOffFromBidding}
                       disabled={hasBackedOff}
                       className={`px-4 py-2 rounded-lg font-medium ${
                         hasBackedOff
