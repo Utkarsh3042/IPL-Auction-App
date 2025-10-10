@@ -14,7 +14,7 @@ const TeamSquad = forwardRef(({ gameData }, ref) => {
     
     try {
       const response = await axios.get(
-        `http://127.0.0.1:5000/game/${gameData.gameCode}/team/${encodeURIComponent(gameData.teamName)}/players`
+        `${API_URL}/game/${gameData.gameCode}/team/${encodeURIComponent(gameData.teamName)}/squad`
       );
       setTeamPlayers(response.data);
     } catch (err) {
@@ -133,3 +133,5 @@ const TeamSquad = forwardRef(({ gameData }, ref) => {
 });
 
 export default TeamSquad;
+
+const API_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:5000';
