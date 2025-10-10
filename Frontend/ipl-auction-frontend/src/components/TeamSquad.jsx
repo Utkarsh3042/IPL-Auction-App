@@ -1,6 +1,8 @@
 import React, { useState, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
 import axios from 'axios';
 
+const API_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:5000';
+
 const TeamSquad = forwardRef(({ gameData }, ref) => {
   const [teamPlayers, setTeamPlayers] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -134,4 +136,3 @@ const TeamSquad = forwardRef(({ gameData }, ref) => {
 
 export default TeamSquad;
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:5000';
