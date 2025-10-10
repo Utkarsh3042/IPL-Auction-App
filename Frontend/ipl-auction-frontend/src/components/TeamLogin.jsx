@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
+const API_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:5000';
+
 function TeamLogin({ setGameData }) {
   const [mode, setMode] = useState("join"); // "create" or "join"
   const [gameCode, setGameCode] = useState("");
@@ -36,7 +38,7 @@ function TeamLogin({ setGameData }) {
 
   const fetchGameStatus = async () => {
     try {
-      const response = await axios.get(`http://127.0.0.1:5000/game/${gameCode}/status`);
+      const response = await axios.get(`${API_URL}/game/${gameCode}/status`);
       setGameStatus(response.data);
       setAvailableTeams(response.data.available_teams);
     } catch (err) {
@@ -55,13 +57,13 @@ function TeamLogin({ setGameData }) {
     setLoading(true);
     try {
       // Create new game
-      const gameResponse = await axios.post("http://127.0.0.1:5000/create_game", {
+      const gameResponse = await axios.post(`${API_URL}/create_game`, {
         creator_name: playerName
       });
       const newGameCode = gameResponse.data.game_code;
 
       // Join the created game
-      await axios.post("http://127.0.0.1:5000/join_game", {
+      await axios.post(`${API_URL}/join_game`, {
         game_code: newGameCode,
         player_name: playerName,
         team_name: selectedTeam
@@ -90,14 +92,14 @@ function TeamLogin({ setGameData }) {
 
     setLoading(true);
     try {
-      const response = await axios.post("http://127.0.0.1:5000/join_game", {
+      const response = await axios.post(`${API_URL}/join_game`, {
         game_code: gameCode,
         player_name: playerName,
         team_name: selectedTeam
       });
 
       // Check if this player is the creator
-      const creatorCheck = await axios.post(`http://127.0.0.1:5000/game/${gameCode}/is_creator`, {
+      const creatorCheck = await axios.post(`${API_URL}/game/${gameCode}/is_creator`, {
         player_name: playerName
       });
 

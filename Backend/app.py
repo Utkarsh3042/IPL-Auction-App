@@ -6,9 +6,12 @@ import string
 import json
 from datetime import datetime
 from redis_manager import RedisGameManager
+import os
 
 app = Flask(__name__)
-CORS(app)
+cors_origins = os.environ.get('CORS_ORIGINS', '*').split(',')
+CORS(app, origins=cors_origins)
+
 socketio = SocketIO(
     app, 
     cors_allowed_origins="*", 
@@ -20,7 +23,8 @@ socketio = SocketIO(
 )
 
 # Initialize Redis Game Manager
-game_manager = RedisGameManager()
+redis_url = os.environ.get('REDIS_URL','redis://localhost:6397')
+game_manager = RedisGameManager(redis_url=redis_url)
 
 # IPL Teams
 IPL_TEAMS = [
@@ -535,13 +539,7 @@ def debug_full_state(game_code):
 
 # ---------- Run ----------
 if __name__ == "__main__":
-    # Test Redis connection on startup
-    try:
-        game_manager.redis.ping()
-        print("✅ Redis connection successful!")
-    except Exception as e:
-        print(f"❌ Redis connection failed: {e}")
-        print("Make sure Redis server is running: redis-server")
-        exit(1)
+    port = int(os.environ.get('PORT', 5000))
+    debug = os.environ.get('FLASK_ENV') != 'production'
     
-    socketio.run(app, host="0.0.0.0", port=5000, debug=True)
+    socketio.run(app, host="0.0.0.0", port=port, debug=debug)

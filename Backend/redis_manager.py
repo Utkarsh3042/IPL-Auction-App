@@ -7,18 +7,24 @@ from datetime import datetime
 from typing import Dict, List, Optional, Any
 
 class RedisGameManager:
-    def __init__(self, host='localhost', port=6379, db=0):
-        self.redis = redis.Redis(
-            host=host, 
-            port=port, 
-            db=db, 
-            decode_responses=True,
-            socket_connect_timeout=5,
-            socket_timeout=5,
-            retry_on_timeout=True,
-            health_check_interval=30
-        )
-        self.default_ttl = 7200  # 2 hours game expiry
+    def __init__(self, redis_url=None, host='localhost', port=6379, db=0):
+        if redis_url and redis_url != 'redis://localhost:6379':
+            # Production Redis URL
+            self.redis = redis.from_url(redis_url, decode_responses=True)
+        else:
+            # Local Redis
+            self.redis = redis.Redis(
+                host=host, 
+                port=port, 
+                db=db, 
+                decode_responses=True,
+                socket_connect_timeout=5,
+                socket_timeout=5,
+                retry_on_timeout=True,
+                health_check_interval=30
+            )
+        
+        self.default_ttl = 86400  # 1 day game expiry
         
         # Test connection on initialization
         try:
