@@ -490,22 +490,31 @@ function AuctionRoom({ gameData }) {
   const skipPlayer = async () => {
     setLoading(true);
     try {
-      await axios.post(`${API_URL}/game/${gameData.gameCode}/skip`);
+      await axios.post(`${API_URL}/game/${gameData.gameCode}/skip_player`);
     } catch (err) {
       alert(err.response?.data?.error || 'Failed to skip player');
     }
     setLoading(false);
   };
 
-  const backOffFromBidding = async () => {
+  const backOffFromBidding = () => {
     setLoading(true);
     try {
-      await axios.post(`${API_URL}/game/${gameData.gameCode}/back_off`, {
+      // Use socket event instead of API call (matches backend implementation)
+      socket.emit('back_off', {
+        game_code: gameData.gameCode,
         team_name: gameData.teamName
       });
+      
       setHasBackedOff(true);
+      
+      addMessage({
+        type: 'info',
+        message: `${gameData.teamName} backed off from bidding`,
+        timestamp: new Date()
+      });
     } catch (err) {
-      alert(err.response?.data?.error || 'Failed to back off');
+      alert('Failed to back off');
     }
     setLoading(false);
   };
@@ -513,7 +522,7 @@ function AuctionRoom({ gameData }) {
   const sellPlayer = async () => {
     setLoading(true);
     try {
-      await axios.post(`${API_URL}/game/${gameData.gameCode}/sell`);
+      await axios.post(`${API_URL}/game/${gameData.gameCode}/sell_player`);
     } catch (err) {
       alert(err.response?.data?.error || 'Failed to sell player');
     }

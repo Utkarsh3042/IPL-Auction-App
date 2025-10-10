@@ -282,6 +282,55 @@ def skip_player(game_code):
         "game_finished": result['game_finished']
     })
 
+@app.route("/game/<game_code>/back_off", methods=["POST", "OPTIONS"])
+def back_off_from_bidding(game_code):
+    """Allow a team to back off from bidding on current player"""
+    if request.method == 'OPTIONS':
+        return '', 200
+    
+    data = request.json
+    team_name = data.get("team_name")
+    
+    if not team_name:
+        return jsonify({"error": "Team name required"}), 400
+    
+    result = game_manager.back_off(game_code, team_name)
+    
+    if "error" in result:
+        return jsonify(result), 400
+    
+    # Emit real-time updates via socket as well
+    socketio.emit('back_off_event', {
+        'team_name': team_name,
+        'message': result["message"]
+    }, room=game_code)
+    
+    # Check for auto-skip or auto-sell (same logic as socket handler)
+    if "player_skipped" in result:
+        skip_event = {
+            'game_code': game_code,
+            'player_name': result['player_skipped'],
+            'game_finished': result['game_finished'],
+            'auto_skipped': result.get('auto_skipped', False)
+        }
+        
+        if result.get('next_player'):
+            skip_event['next_player'] = result['next_player']
+        
+        socketio.emit('player_skipped', skip_event, room=game_code)
+        
+    elif "player_sold" in result:
+        socketio.emit('player_sold', {
+            'game_code': game_code,
+            'player_name': result['player_sold'],
+            'sold_to': result['sold_to'],
+            'sold_price': result['sold_price'],
+            'game_finished': result['game_finished'],
+            'auto_sold': result.get('auto_sold', False)
+        }, room=game_code)
+    
+    return jsonify(result)
+
 # ---------- Socket Events ----------
 
 @socketio.on('connect')
