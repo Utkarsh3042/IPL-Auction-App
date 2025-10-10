@@ -16,7 +16,7 @@ const TeamSquad = forwardRef(({ gameData }, ref) => {
     
     try {
       const response = await axios.get(
-        `${API_URL}/game/${gameData.gameCode}/team/${encodeURIComponent(gameData.teamName)}/squad`
+        `${API_URL}/game/${gameData.gameCode}/team/${encodeURIComponent(gameData.teamName)}/players`
       );
       setTeamPlayers(response.data);
     } catch (err) {

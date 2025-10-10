@@ -73,24 +73,20 @@ function AuctionRoom({ gameData }) {
     });
   };
 
+  // Update the fetchGameStatus function
   const fetchGameStatus = useCallback(async () => {
     try {
-      const response = await axios.get(`${API_URL}/game/${gameData.gameCode}/status`, {
-        timeout: 5000
-      });
+      const response = await axios.get(`${API_URL}/game/${gameData.gameCode}/status`);
       setGameStatus(response.data.game.status);
     } catch (err) {
       console.error('Error fetching game status:', err);
-      if (err.code === 'ECONNABORTED') {
-        console.warn('Game status fetch timed out, retrying...');
-        setTimeout(() => fetchGameStatus(), 2000);
-      }
     }
   }, [gameData.gameCode]);
 
+  // Update the fetchCurrentPlayer function
   const fetchCurrentPlayer = useCallback(async () => {
     try {
-      const response = await axios.get(`http://127.0.0.1:5000/game/${gameData.gameCode}/current_player`);
+      const response = await axios.get(`${API_URL}/game/${gameData.gameCode}/current_player`);
       setCurrentPlayer(response.data.player);
       setBidHistory(response.data.bid_history);
       
@@ -111,7 +107,7 @@ function AuctionRoom({ gameData }) {
           setHasBackedOff(false);
           // Check team status for new player
           try {
-            const statusResponse = await axios.get(`http://127.0.0.1:5000/game/${gameData.gameCode}/team/${encodeURIComponent(gameData.teamName)}/status`);
+            const statusResponse = await axios.get(`${API_URL}/game/${gameData.gameCode}/team/${encodeURIComponent(gameData.teamName)}/status`);
             setHasBackedOff(statusResponse.data.has_backed_off);
           } catch (err) {
             console.error('Error checking team status:', err);
@@ -129,9 +125,10 @@ function AuctionRoom({ gameData }) {
     }
   }, [gameData.gameCode, gameData.teamName, currentPlayerName]);
 
+  // Update the fetchTeams function
   const fetchTeams = useCallback(async () => {
     try {
-      const response = await axios.get(`http://127.0.0.1:5000/game/${gameData.gameCode}/teams`);
+      const response = await axios.get(`${API_URL}/game/${gameData.gameCode}/teams`);
       setTeams(response.data);
     } catch (err) {
       console.error('Error fetching teams:', err);
@@ -461,7 +458,7 @@ function AuctionRoom({ gameData }) {
   const startGame = async () => {
     setLoading(true);
     try {
-      await axios.post(`http://127.0.0.1:5000/game/${gameData.gameCode}/start`);
+      await axios.post(`${API_URL}/game/${gameData.gameCode}/start`);
       setGameStatus('active');
       addMessage({
         type: 'info',
@@ -480,7 +477,7 @@ function AuctionRoom({ gameData }) {
 
     setLoading(true);
     try {
-      await axios.post(`http://127.0.0.1:5000/game/${gameData.gameCode}/bid`, {
+      await axios.post(`${API_URL}/game/${gameData.gameCode}/bid`, {
         team_name: gameData.teamName
       });
       // Bid amount will be updated automatically via socket events
@@ -490,14 +487,37 @@ function AuctionRoom({ gameData }) {
     setLoading(false);
   };
 
-  const backOff = () => {
-    socket.emit('back_off', {
-      game_code: gameData.gameCode,
-      team_name: gameData.teamName
-    });
-    
-    // Immediately update local state
-    setHasBackedOff(true);
+  const skipPlayer = async () => {
+    setLoading(true);
+    try {
+      await axios.post(`${API_URL}/game/${gameData.gameCode}/skip`);
+    } catch (err) {
+      alert(err.response?.data?.error || 'Failed to skip player');
+    }
+    setLoading(false);
+  };
+
+  const backOffFromBidding = async () => {
+    setLoading(true);
+    try {
+      await axios.post(`${API_URL}/game/${gameData.gameCode}/back_off`, {
+        team_name: gameData.teamName
+      });
+      setHasBackedOff(true);
+    } catch (err) {
+      alert(err.response?.data?.error || 'Failed to back off');
+    }
+    setLoading(false);
+  };
+
+  const sellPlayer = async () => {
+    setLoading(true);
+    try {
+      await axios.post(`${API_URL}/game/${gameData.gameCode}/sell`);
+    } catch (err) {
+      alert(err.response?.data?.error || 'Failed to sell player');
+    }
+    setLoading(false);
   };
 
   const currentTeam = teams.find(team => team.team_name === gameData.teamName);
