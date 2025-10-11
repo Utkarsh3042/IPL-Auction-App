@@ -1,4 +1,6 @@
+import os
 import redis
+from redis.connection import ConnectionPool
 import json
 import csv
 import time
@@ -7,32 +9,31 @@ from datetime import datetime
 from typing import Dict, List, Optional, Any
 
 class RedisGameManager:
-    def __init__(self, redis_url=None, host='localhost', port=6379, db=0):
-        if redis_url and redis_url != 'redis://localhost:6379':
-            # Production Redis URL
-            self.redis = redis.from_url(redis_url, decode_responses=True)
+    def __init__(self, redis_url=None):
+        redis_url = redis_url or os.environ.get('REDIS_URL', 'redis://localhost:6379')
+        
+        # Use connection pooling for better performance
+        if 'localhost' in redis_url:
+            self.pool = ConnectionPool(host='127.0.0.1', port=6379, db=0, max_connections=10)
         else:
-            # Local Redis
-            self.redis = redis.Redis(
-                host=host, 
-                port=port, 
-                db=db, 
-                decode_responses=True,
-                socket_connect_timeout=5,
-                socket_timeout=5,
+            self.pool = ConnectionPool.from_url(
+                redis_url, 
+                max_connections=10,
                 retry_on_timeout=True,
-                health_check_interval=30
+                socket_timeout=5,
+                socket_connect_timeout=5
             )
         
+        self.redis = redis.Redis(connection_pool=self.pool, decode_responses=True)
         self.default_ttl = 86400  # 1 day game expiry
         
         # Test connection on initialization
         try:
             self.redis.ping()
-            print("✅ Redis connection established successfully")
+            print("✅ Redis connection with pooling successful")
         except Exception as e:
             print(f"❌ Redis connection failed: {e}")
-            raise
+            raise e
         
     def _safe_redis_operation(self, operation_func, *args, **kwargs):
         """Wrapper for Redis operations with retry logic"""

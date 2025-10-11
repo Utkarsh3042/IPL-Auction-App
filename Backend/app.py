@@ -27,9 +27,12 @@ socketio = SocketIO(
     cors_allowed_origins=cors_origins,
     logger=False,
     engineio_logger=False,
-    ping_timeout=60,
-    ping_interval=25,
-    async_mode='eventlet'
+    ping_timeout=30,
+    ping_interval=10,
+    async_mode='eventlet',
+    transports = ['websocket','polling'],
+    upgrade_timeout=10,
+    max_http_buffer_size=1000000
 )
 
 # Initialize Redis Game Manager
